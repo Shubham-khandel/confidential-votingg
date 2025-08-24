@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confidential Voting dApp - FHEVM Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landing-page" class="landing-page">
+        <div class="container">
+            <div class="landing-content">
+                <h1>Confidential Voting dApp</h1>
+                <p class="landing-subtitle">Experience the future of private, verifiable voting with Fully Homomorphic Encryption</p>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <h3>🔒 Complete Privacy</h3>
+                        <p>Individual votes remain completely encrypted and private</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>✅ Public Verification</h3>
+                        <p>Final results are publicly verifiable and transparent</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🛡️ Anti-Corruption</h3>
+                        <p>Prevents vote buying, intimidation, and manipulation</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🌐 Decentralized</h3>
+                        <p>Censorship-resistant voting on blockchain</p>
+                    </div>
+                </div>
+
+                <div class="fhe-explanation">
+                    <h3>How it works</h3>
+                    <p>Fully Homomorphic Encryption allows computations on encrypted data without revealing the underlying information. Your vote is encrypted on your device before being sent to the blockchain, ensuring complete privacy while enabling public result verification.</p>
+                </div>
+
+                <button id="connect-wallet-btn" class="btn btn--primary btn--lg">Connect Wallet</button>
+                
+                <div id="connection-status" class="connection-status hidden">
+                    <div class="status-item">
+                        <span class="status-label">Network:</span>
+                        <span id="network-name" class="status-value"></span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Address:</span>
+                        <span id="user-address" class="status-value"></span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Eligibility:</span>
+                        <span id="eligibility-status" class="status-value"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="app hidden">
+        <nav class="navbar">
+            <div class="container">
+                <div class="nav-content">
+                    <h2>Confidential Voting</h2>
+                    <div class="nav-info">
+                        <span id="nav-address" class="nav-address"></span>
+                        <span id="nav-network" class="nav-network"></span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="container">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="section">
+                    <div class="section-header">
+                        <h2>Proposals Dashboard</h2>
+                        <button id="create-proposal-btn" class="btn btn--primary hidden">Create Proposal</button>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-proposals">0</div>
+                            <div class="stat-label">Total Proposals</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="active-proposals">0</div>
+                            <div class="stat-label">Active Proposals</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="user-votes">0</div>
+                            <div class="stat-label">Your Votes Cast</div>
+                        </div>
+                    </div>
+
+                    <div id="proposals-list" class="proposals-list">
+                        <!-- Proposals will be populated here -->
+                    </div>
+                </section>
+
+                <!-- Admin Panel -->
+                <section id="admin-panel" class="section hidden">
+                    <h2>Admin Panel</h2>
+                    <div class="admin-actions">
+                        <div class="form-group">
+                            <label class="form-label">Add Eligible Voter</label>
+                            <div class="input-group">
+                                <input type="text" id="voter-address" class="form-control" placeholder="Enter voter address">
+                                <button id="add-voter-btn" class="btn btn--primary">Add Voter</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Proposal Modal -->
+    <div id="create-proposal-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Proposal</h3>
+                <button class="modal-close" id="close-proposal-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-proposal-form">
+                    <div class="form-group">
+                        <label class="form-label">Proposal Description</label>
+                        <textarea id="proposal-description" class="form-control" rows="4" placeholder="Enter your proposal description..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Voting Duration (hours)</label>
+                        <select id="voting-duration" class="form-control" required>
+                            <option value="3600">1 hour</option>
+                            <option value="7200">2 hours</option>
+                            <option value="21600">6 hours</option>
+                            <option value="43200">12 hours</option>
+                            <option value="86400" selected>24 hours</option>
+                            <option value="259200">72 hours</option>
+                            <option value="604800">1 week</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancel-proposal" class="btn btn--outline">Cancel</button>
+                        <button type="submit" class="btn btn--primary">Create Proposal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vote Modal -->
+    <div id="vote-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cast Your Vote</h3>
+                <button class="modal-close" id="close-vote-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="vote-proposal-info" class="proposal-info">
+                    <!-- Proposal info will be populated here -->
+                </div>
+                <div class="vote-options">
+                    <div class="vote-explanation">
+                        <p>Your vote will be encrypted using FHE before being submitted to the blockchain. This ensures complete privacy while maintaining the ability to verify results.</p>
+                    </div>
+                    <div class="vote-buttons">
+                        <button id="vote-yes" class="vote-btn vote-btn--yes">
+                            <span class="vote-emoji">✅</span>
+                            <span>Vote YES</span>
+                        </button>
+                        <button id="vote-no" class="vote-btn vote-btn--no">
+                            <span class="vote-emoji">❌</span>
+                            <span>Vote NO</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div id="loading-text">Processing...</div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notifications" class="notifications"></div>
+
+    <!-- Library Loading -->
+    <div id="library-status" class="library-status hidden">
+        <div class="container">
+            <div class="status-card">
+                <h3>Loading Libraries...</h3>
+                <p id="library-message">Initializing blockchain libraries for the dApp</p>
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts - Load Web3 and FHEVM libraries with fallbacks -->
+    <script>
+        // Library loading status
+        window.libraryStatus = {
+            web3: false,
+            fhevm: false
+        };
+
+        // Mock Web3 for demo purposes
+        window.Web3 = function(provider) {
+            this.eth = {
+                getAccounts: () => Promise.resolve(['0x1234567890123456789012345678901234567890']),
+                getChainId: () => Promise.resolve(31337),
+                Contract: function(abi, address) {
+                    return {
+                        methods: {
+                            getProposalCount: () => ({ call: () => Promise.resolve(0) }),
+                            getProposal: (id) => ({ call: () => Promise.resolve({
+                                id, description: 'Demo proposal', startTime: 0, endTime: 0,
+                                revealedFor: 0, revealedAgainst: 0, isRevealed: false,
+                                proposer: '0x0000000000000000000000000000000000000000'
+                            }) }),
+                            isVotingActive: () => ({ call: () => Promise.resolve(false) }),
+                            eligibleVoters: () => ({ call: () => Promise.resolve(true) }),
+                            hasVoted: () => ({ call: () => Promise.resolve(false) }),
+                            createProposal: () => ({ send: () => Promise.resolve({ transactionHash: '0xabc123' }) }),
+                            castVote: () => ({ send: () => Promise.resolve({ transactionHash: '0xdef456' }) }),
+                            revealResults: () => ({ send: () => Promise.resolve({ transactionHash: '0xghi789' }) }),
+                            addEligibleVoter: () => ({ send: () => Promise.resolve({ transactionHash: '0xjkl012' }) })
+                        }
+                    };
+                }
+            };
+            this.utils = {
+                isAddress: (addr) => addr && addr.length === 42 && addr.startsWith('0x')
+            };
+        };
+
+        // Mock FHEVM for demo purposes
+        window.fhevmjs = {
+            createInstance: (config) => Promise.resolve({
+                encrypt8: (value) => ({ data: new Uint8Array([value, 0, 1, 2]) })
+            })
+        };
+
+        // Mock ethereum object for demo
+        if (typeof window.ethereum === 'undefined') {
+            window.ethereum = {
+                request: ({ method }) => {
+                    if (method === 'eth_accounts') {
+                        return Promise.resolve([]);
+                    } else if (method === 'eth_requestAccounts') {
+                        return Promise.reject(new Error('MetaMask not installed. This is a demo version.'));
+                    }
+                    return Promise.resolve(null);
+                },
+                on: () => {}
+            };
+        }
+
+        window.libraryStatus.web3 = true;
+        window.libraryStatus.fhevm = true;
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
